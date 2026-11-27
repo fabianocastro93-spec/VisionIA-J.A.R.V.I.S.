@@ -1,9 +1,0 @@
-# VisionIA gitignore
-__pycache__/
-*.py[cod]
-cert.pem
-key.pem
-.env
-config.json
-.vscode/
-.idea/
