@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>VisionIA • J.A.R.V.I.S. Copilot</title>
+  <title>VisionIA • J.A.R.V.I.S. Copilot (Llama 3.2 Vision)</title>
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -22,16 +22,13 @@
         <span class="hud-arc-icon"></span>
         <div class="hud-title-group">
           <h1>J.A.R.V.I.S.</h1>
-          <span class="hud-sub">TACTICAL VISION HUD v2.5</span>
+          <span class="hud-sub">LLAMA 3.2 TACTICAL HUD</span>
         </div>
       </div>
       <div class="hud-status-group">
         <div class="hud-pill" id="system-status">
           <span class="status-dot"></span> <span id="status-text">ONLINE</span>
         </div>
-        <button id="btn-qr" class="hud-icon-btn" title="Conectar Celular / QR Code">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM19 19h2v2h-2zM15 19h2v2h-2zM19 15h2v2h-2z"/></svg>
-        </button>
         <button id="btn-settings" class="hud-icon-btn" title="Configurações">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
@@ -66,12 +63,12 @@
 
           <!-- Telemetry Side Info -->
           <div class="hud-telemetry left">
-            <div>MODE: <span id="telemetry-mode">INTERACTIVE</span></div>
-            <div>FPS: <span id="telemetry-fps">30</span></div>
+            <div>MODE: <span id="telemetry-mode">MOBILE 4G</span></div>
+            <div>STATUS: <span id="telemetry-fps">STABLE</span></div>
             <div>FOV: <span id="telemetry-fov">78°</span></div>
           </div>
           <div class="hud-telemetry right">
-            <div>CORE: <span id="telemetry-core">GEMINI 2.0</span></div>
+            <div>CORE: <span id="telemetry-core">LLAMA 3.2 VISION</span></div>
             <div>LATENCY: <span id="telemetry-latency">-- ms</span></div>
             <div>AUDIO: <span id="telemetry-audio">ENABLED</span></div>
           </div>
@@ -85,7 +82,7 @@
       <div class="transcript-box" id="transcript-box">
         <div class="speaker-tag" id="speaker-tag">J.A.R.V.I.S. DIALOGUE</div>
         <p class="transcript-content" id="transcript-text">
-          "Sistemas ópticos e neurais calibrados. Às suas ordens, senhor. Pressione o botão do microfone ou ative a sentinela para iniciar a análise visual."
+          "Núcleo do Llama 3.2 Vision inicializado. Às suas ordens, senhor. Pressione o botão do microfone para iniciar a análise visual em tempo real."
         </p>
       </div>
 
@@ -126,23 +123,21 @@
   <div class="hud-modal" id="modal-settings">
     <div class="modal-content">
       <div class="modal-header">
-        <h2>CONFIGURAÇÕES NEURAIS</h2>
+        <h2>CONFIGURAÇÕES DO LLAMA</h2>
         <button class="close-btn" id="btn-close-settings">&times;</button>
       </div>
       <div class="modal-body">
-        <label>CHAVE DE API DO GOOGLE GEMINI</label>
+        <label>CHAVE DE API DO LLAMA (OPENROUTER GRATUITO)</label>
         <div class="input-group">
-          <input type="password" id="input-api-key" placeholder="AIzaSy...">
+          <input type="password" id="input-api-key" placeholder="sk-or-v1-...">
           <button id="btn-save-key" class="btn-action">SALVAR</button>
         </div>
-        <small class="hint">Obtenha sua chave gratuita em <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>.</small>
+        <small class="hint">Obtenha sua chave gratuita em <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a> (Login com Google em 1 clique, sem cartão).</small>
 
-        <label style="margin-top: 15px;">MODELO DE VISÃO</label>
-        <select id="select-model" class="hud-select">
-          <option value="gemini-2.0-flash" selected>Gemini 2.0 Flash (Mais rápido e recomendado)</option>
-          <option value="gemini-2.5-flash">Gemini 2.5 Flash (Avançado)</option>
-          <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
-        </select>
+        <label style="margin-top: 15px;">MODELO ATIVO</label>
+        <div style="padding: 10px; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; font-weight: 700; color: #00f0ff;">
+          Meta Llama 3.2 11B Vision (Gratuito)
+        </div>
 
         <label style="margin-top: 15px;">DIRETRIZ TÁTICA / PERSONALIDADE</label>
         <textarea id="input-personality" rows="4" class="hud-textarea"></textarea>
@@ -153,24 +148,6 @@
         </div>
 
         <button id="btn-save-all-settings" class="btn-action full" style="margin-top: 20px;">ATUALIZAR SISTEMA</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- QR Code & Mobile Connection Modal -->
-  <div class="hud-modal" id="modal-qr">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2>CONEXÃO MOBILE</h2>
-        <button class="close-btn" id="btn-close-qr">&times;</button>
-      </div>
-      <div class="modal-body text-center">
-        <p class="hint">Aponte a câmera do celular para este QR Code para abrir o J.A.R.V.I.S.:</p>
-        <div id="qr-display" class="qr-box"></div>
-        <div class="ip-list" id="ip-list-container"></div>
-        <div class="security-warning">
-          <strong>⚠️ Nota de Segurança:</strong> Ao abrir no celular pela primeira vez, o navegador exibirá "Conexão não é particular" (porque o certificado SSL é gerado no seu PC). Clique em <em>"Avançado"</em> e depois em <em>"Continuar para o site"</em> para liberar a câmera e o microfone.
-        </div>
       </div>
     </div>
   </div>

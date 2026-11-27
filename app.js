@@ -1,4 +1,4 @@
-// VisionIA • J.A.R.V.I.S. Copilot - Standalone & Cloud Engine (GitHub Pages / Local)
+// VisionIA • J.A.R.V.I.S. Mobile 4G Engine (Llama 3.2 Vision Direto no Celular via GitHub Pages)
 
 const DEFAULT_JARVIS_PROMPT = `Você é o J.A.R.V.I.S., um copiloto e assistente de visão computacional em tempo real altamente sofisticado, observador, prestativo e com uma ponta sutil de elegância, respeito e inteligência tática britânica.
 Você analisa o que o usuário está vendo através da câmera em primeira pessoa (como se estivesse nos óculos inteligentes dele) e responde às dúvidas e comandos com precisão cirúrgica.
@@ -37,10 +37,10 @@ class JarvisClient {
     this.recognition = null;
     this.voices = [];
 
-    // Load persistent config from localStorage
+    // Carrega chave e configurações salvas no próprio celular
     this.config = {
-      apiKey: localStorage.getItem('visionia_gemini_key') || '',
-      model: localStorage.getItem('visionia_model') || 'gemini-2.0-flash',
+      apiKey: localStorage.getItem('visionia_llama_key') || '',
+      model: localStorage.getItem('visionia_llama_model') || 'meta-llama/llama-3.2-11b-vision-instruct:free',
       personality: localStorage.getItem('visionia_personality') || DEFAULT_JARVIS_PROMPT,
       voiceRate: parseFloat(localStorage.getItem('visionia_rate') || '1.05'),
       voicePitch: parseFloat(localStorage.getItem('visionia_pitch') || '0.95')
@@ -52,25 +52,23 @@ class JarvisClient {
     this.initSpeechSynthesis();
     this.bindEvents();
     this.applyConfigToUI();
-    this.detectEnvironment();
+
+    document.getElementById('telemetry-core').innerText = 'LLAMA 3.2 VISION';
+    document.getElementById('telemetry-mode').innerText = 'MOBILE 4G';
   }
 
   initAudioContext() {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) {
-        this.audioCtx = new AudioCtx();
-      }
+      if (AudioCtx) this.audioCtx = new AudioCtx();
     } catch (e) {
-      console.warn("AudioContext not supported:", e);
+      console.warn("AudioContext não suportado:", e);
     }
   }
 
   playSound(type) {
     if (!this.audioCtx) return;
-    if (this.audioCtx.state === 'suspended') {
-      this.audioCtx.resume();
-    }
+    if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
     const now = this.audioCtx.currentTime;
     const osc = this.audioCtx.createOscillator();
     const gain = this.audioCtx.createGain();
@@ -121,8 +119,8 @@ class JarvisClient {
       this.stream = await navigator.mediaDevices.getUserMedia(constraints);
       this.video.srcObject = this.stream;
     } catch (err) {
-      console.warn("Camera access warning:", err);
-      this.showDialogue("J.A.R.V.I.S.", "Aviso: Sensor óptico bloqueado ou inacessível. Permita o acesso à câmera nas configurações do navegador.");
+      console.warn("Erro de câmera:", err);
+      this.showDialogue("J.A.R.V.I.S.", "Aviso: Sensor óptico bloqueado. Por favor, libere a permissão de câmera no navegador.");
     }
   }
 
@@ -146,7 +144,7 @@ class JarvisClient {
         this.arcReactor.classList.add('active');
         document.getElementById('btn-talk-label').innerText = 'ESCUTANDO...';
         this.speakerTag.innerText = 'VOCÊ (COMANDO)';
-        this.transcriptText.innerText = 'Escutando seu comando de voz...';
+        this.transcriptText.innerText = 'Escutando sua voz...';
         this.playSound('activate');
       };
 
@@ -157,7 +155,7 @@ class JarvisClient {
       };
 
       this.recognition.onerror = (event) => {
-        console.warn("Speech recognition error:", event.error);
+        console.warn("Speech error:", event.error);
         this.stopListeningUI();
         if (event.error === 'no-speech') {
           this.triggerVisionQuery("O que você está vendo agora? Analise o ambiente.");
@@ -196,12 +194,8 @@ class JarvisClient {
       utterance.voice = preferred;
     }
 
-    utterance.onstart = () => {
-      this.arcReactor.classList.add('active');
-    };
-    utterance.onend = () => {
-      this.arcReactor.classList.remove('active');
-    };
+    utterance.onstart = () => this.arcReactor.classList.add('active');
+    utterance.onend = () => this.arcReactor.classList.remove('active');
 
     window.speechSynthesis.speak(utterance);
   }
@@ -218,7 +212,7 @@ class JarvisClient {
 
     if (!this.config.apiKey) {
       this.openModal('modal-settings');
-      this.showDialogue("J.A.R.V.I.S.", "Senhor, insira sua chave gratuita do Google Gemini nas configurações para ativar o núcleo neural.");
+      this.showDialogue("J.A.R.V.I.S.", "Senhor, insira sua chave gratuita do Llama nas configurações para ativar a visão.");
       return;
     }
 
@@ -234,9 +228,7 @@ class JarvisClient {
       }
     } else {
       const promptText = prompt("Comando para o JARVIS:", "O que você está vendo?");
-      if (promptText) {
-        this.triggerVisionQuery(promptText);
-      }
+      if (promptText) this.triggerVisionQuery(promptText);
     }
   }
 
@@ -249,64 +241,63 @@ class JarvisClient {
     return this.canvas.toDataURL('image/jpeg', 0.82);
   }
 
-  // Direct Browser Call to Google Gemini (Works 100% on GitHub Pages without server!)
-  async callGeminiDirect(snapshotBase64, userPrompt) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.config.model}:generateContent?key=${this.config.apiKey}`;
+  // Chamada 100% Direta no Navegador para o Llama 3.2 Vision (sem precisar de computador)
+  async callLlamaVisionDirect(snapshotBase64, userPrompt) {
+    const url = "https://openrouter.ai/api/v1/chat/completions";
 
-    const contents = [];
-    // Include brief conversation memory
+    const messages = [
+      { role: "system", content: this.config.personality }
+    ];
+
+    // Adiciona memória de conversas recentes
     for (const msg of this.conversationHistory.slice(-4)) {
-      contents.append ? null : contents.push({
-        role: msg.role === 'user' ? 'user' : 'model',
-        parts: [{ text: msg.text }]
+      messages.push({
+        role: msg.role === 'user' ? 'user' : 'assistant',
+        content: msg.text
       });
     }
 
-    const userParts = [];
+    const userContent = [];
+    userContent.push({ type: "text", text: userPrompt || "O que você está vendo?" });
+
     if (snapshotBase64) {
-      const cleanData = snapshotBase64.includes(',') ? snapshotBase64.split(',')[1] : snapshotBase64;
-      userParts.push({
-        inline_data: {
-          mime_type: "image/jpeg",
-          data: cleanData
+      userContent.push({
+        type: "image_url",
+        image_url: {
+          url: snapshotBase64.startsWith("data:") ? snapshotBase64 : `data:image/jpeg;base64,${snapshotBase64}`
         }
       });
     }
 
-    userParts.push({ text: userPrompt || "Analise a visão atual." });
-    contents.push({
-      role: "user",
-      parts: userParts
-    });
+    messages.push({ role: "user", content: userContent });
 
     const payload = {
-      contents: contents,
-      systemInstruction: {
-        parts: [{ text: this.config.personality }]
-      },
-      generationConfig: {
-        temperature: 0.6,
-        maxOutputTokens: 450
-      }
+      model: this.config.model,
+      messages: messages,
+      max_tokens: 450,
+      temperature: 0.6
     };
 
     const resp = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Authorization': `Bearer ${this.config.apiKey}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': window.location.href,
+        'X-Title': 'VisionIA JARVIS'
+      },
       body: JSON.stringify(payload)
     });
 
     if (!resp.ok) {
       const err = await resp.json().catch(() => ({}));
-      throw new Error(err.error?.message || `HTTP ${resp.status}`);
+      throw new Error(err.error?.message || `Erro HTTP ${resp.status}`);
     }
 
     const data = await resp.json();
-    const candidate = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!candidate) {
-      throw new Error("Resposta da IA vazia.");
-    }
-    return candidate.trim();
+    const reply = data.choices?.[0]?.message?.content;
+    if (!reply) throw new Error("Resposta vazia da IA.");
+    return reply.trim();
   }
 
   async triggerVisionQuery(userPrompt) {
@@ -314,33 +305,13 @@ class JarvisClient {
     this.isProcessing = true;
     this.scanLine.classList.add('active');
     this.playSound('process');
-    this.showDialogue("J.A.R.V.I.S.", "Processando telemetria óptica...");
+    this.showDialogue("J.A.R.V.I.S.", "Processando visão com Llama 3.2...");
 
     const snapshot = this.captureSnapshot();
     const startTime = performance.now();
 
     try {
-      let reply = "";
-
-      // Standalone mode: call Gemini direct from browser
-      if (this.config.apiKey) {
-        reply = await this.callGeminiDirect(snapshot, userPrompt);
-      } else {
-        // Fallback to local server if available
-        const response = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            image: snapshot,
-            prompt: userPrompt,
-            history: this.conversationHistory
-          })
-        });
-        if (!response.ok) throw new Error(await response.text());
-        const data = await response.json();
-        reply = data.reply;
-      }
-
+      const reply = await this.callLlamaVisionDirect(snapshot, userPrompt);
       const elapsed = Math.round(performance.now() - startTime);
       this.telemetryLatency.innerText = `${elapsed} ms`;
 
@@ -356,7 +327,7 @@ class JarvisClient {
       }
     } catch (e) {
       this.showDialogue("ALERTA NEURAL", `Falha: ${e.message}`);
-      this.speak("Atenção, senhor. Ocorreu uma interrupção na comunicação neural.");
+      this.speak("Atenção, senhor. Não foi possível comunicar com o núcleo do Llama.");
     } finally {
       this.isProcessing = false;
       this.scanLine.classList.remove('active');
@@ -370,14 +341,14 @@ class JarvisClient {
 
     if (this.isSentinelActive) {
       document.getElementById('sentinel-label').innerText = 'SENTINELA ON';
-      this.showDialogue("J.A.R.V.I.S.", "Modo sentinela ativado. Monitoramento visual contínuo do perímetro iniciado.");
+      this.showDialogue("J.A.R.V.I.S.", "Modo sentinela ativado. Monitorando ambiente com Llama 3.2.");
       this.speak("Modo sentinela ativo. Monitorando perímetro.");
       
       this.triggerVisionQuery("Faça uma varredura geral e resuma os pontos mais notáveis.");
 
       this.sentinelTimer = setInterval(() => {
         if (!this.isProcessing && !this.isListening) {
-          this.triggerVisionQuery("Atualização rápida do campo de visão: algo mudou?");
+          this.triggerVisionQuery("Atualização rápida do campo de visão: algo relevante mudou?");
         }
       }, 18000);
     } else {
@@ -399,56 +370,9 @@ class JarvisClient {
     } else {
       setTimeout(() => this.openModal('modal-settings'), 800);
     }
-    document.getElementById('select-model').value = this.config.model;
-    document.getElementById('telemetry-core').innerText = this.config.model.toUpperCase();
     document.getElementById('input-personality').value = this.config.personality;
     document.getElementById('range-rate').value = this.config.voiceRate;
     document.getElementById('val-rate').innerText = this.config.voiceRate;
-  }
-
-  async detectEnvironment() {
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    const isGitHub = window.location.hostname.includes('github.io');
-    
-    if (isGitHub) {
-      document.getElementById('telemetry-mode').innerText = 'CLOUD GITHUB';
-      const ipList = document.getElementById('ip-list-container');
-      if (ipList) {
-        ipList.innerHTML = `<span style="color:#00f0ff">Rodando na nuvem GitHub Pages:</span><br><a class="ip-link" href="${window.location.href}">${window.location.href}</a>`;
-      }
-      this.generateQRCode(window.location.href);
-    } else {
-      document.getElementById('telemetry-mode').innerText = isLocal ? 'LOCAL PC' : 'LAN MOBILE';
-      // Load local server ips if on server
-      try {
-        const res = await fetch('/api/info');
-        if (res.ok) {
-          const data = await res.json();
-          const ipContainer = document.getElementById('ip-list-container');
-          ipContainer.innerHTML = '';
-          const port = data.port || 8443;
-          let primaryUrl = `https://${data.local_ips[0]}:${port}`;
-          data.local_ips.forEach(ip => {
-            const url = `https://${ip}:${port}`;
-            const a = document.createElement('a');
-            a.className = 'ip-link';
-            a.href = url;
-            a.target = '_blank';
-            a.innerText = `🔗 ${url}`;
-            ipContainer.appendChild(a);
-          });
-          this.generateQRCode(primaryUrl);
-        }
-      } catch (e) {
-        this.generateQRCode(window.location.href);
-      }
-    }
-  }
-
-  generateQRCode(url) {
-    const qrContainer = document.getElementById('qr-display');
-    const encoded = encodeURIComponent(url);
-    qrContainer.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encoded}" alt="QR Code" width="200" height="200" style="display:block;">`;
   }
 
   openModal(id) {
@@ -471,12 +395,6 @@ class JarvisClient {
     this.btnSettings.addEventListener('click', () => this.openModal('modal-settings'));
     document.getElementById('btn-close-settings').addEventListener('click', () => this.closeModal('modal-settings'));
 
-    this.btnQr.addEventListener('click', () => {
-      this.detectEnvironment();
-      this.openModal('modal-qr');
-    });
-    document.getElementById('btn-close-qr').addEventListener('click', () => this.closeModal('modal-qr'));
-
     document.getElementById('range-rate').addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
       document.getElementById('val-rate').innerText = val;
@@ -487,23 +405,20 @@ class JarvisClient {
       const key = document.getElementById('input-api-key').value.trim();
       if (key) {
         this.config.apiKey = key;
-        localStorage.setItem('visionia_gemini_key', key);
-        alert("Chave do Gemini salva com segurança no seu dispositivo!");
+        localStorage.setItem('visionia_llama_key', key);
+        alert("Chave do Llama salva com sucesso no seu celular!");
       }
     });
 
     document.getElementById('btn-save-all-settings').addEventListener('click', () => {
       const key = document.getElementById('input-api-key').value.trim();
-      const model = document.getElementById('select-model').value;
       const personality = document.getElementById('input-personality').value;
       const rate = parseFloat(document.getElementById('range-rate').value);
 
       if (key) {
         this.config.apiKey = key;
-        localStorage.setItem('visionia_gemini_key', key);
+        localStorage.setItem('visionia_llama_key', key);
       }
-      this.config.model = model;
-      localStorage.setItem('visionia_model', model);
 
       this.config.personality = personality;
       localStorage.setItem('visionia_personality', personality);
@@ -511,11 +426,10 @@ class JarvisClient {
       this.config.voiceRate = rate;
       localStorage.setItem('visionia_rate', rate.toString());
 
-      document.getElementById('telemetry-core').innerText = model.toUpperCase();
       this.closeModal('modal-settings');
       this.playSound('activate');
-      this.showDialogue("J.A.R.V.I.S.", "Configurações neurais atualizadas com sucesso, senhor.");
-      this.speak("Diretrizes e modelos reconfigurados.");
+      this.showDialogue("J.A.R.V.I.S.", "Configurações neurais do Llama atualizadas com sucesso, senhor.");
+      this.speak("Diretrizes reconfiguradas.");
     });
   }
 }
