@@ -255,8 +255,8 @@ class JarvisClient {
     if (snapshotBase64) {
       const cleanData = snapshotBase64.includes(',') ? snapshotBase64.split(',')[1] : snapshotBase64;
       userParts.push({
-        inline_data: {
-          mime_type: "image/jpeg",
+        inlineData: {
+          mimeType: "image/jpeg",
           data: cleanData
         }
       });
@@ -279,15 +279,26 @@ class JarvisClient {
       }
     };
 
-    const resp = await fetch(url, {
+    let resp = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
 
+    // Fallback automatico para gemini-1.5-flash caso 2.0 nao esteja disponivel na regiao/chave
+    if (!resp.ok && resp.status === 404) {
+      const fallbackUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${this.config.apiKey}`;
+      resp = await fetch(fallbackUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
     if (!resp.ok) {
       const err = await resp.json().catch(() => ({}));
-      throw new Error(err.error?.message || `HTTP ${resp.status}`);
+      const msg = err.error?.message || `Erro HTTP ${resp.status}`;
+      throw new Error(msg);
     }
 
     const data = await resp.json();
