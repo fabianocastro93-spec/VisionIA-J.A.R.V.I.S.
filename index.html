@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>VisionIA • J.A.R.V.I.S. Copilot (Llama 3.2 Vision)</title>
+  <title>VisionIA • J.A.R.V.I.S. Copilot</title>
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -22,7 +22,7 @@
         <span class="hud-arc-icon"></span>
         <div class="hud-title-group">
           <h1>J.A.R.V.I.S.</h1>
-          <span class="hud-sub">LLAMA 3.2 TACTICAL HUD</span>
+          <span class="hud-sub">GEMINI 2.0 TACTICAL HUD</span>
         </div>
       </div>
       <div class="hud-status-group">
@@ -68,7 +68,7 @@
             <div>FOV: <span id="telemetry-fov">78°</span></div>
           </div>
           <div class="hud-telemetry right">
-            <div>CORE: <span id="telemetry-core">LLAMA 3.2 VISION</span></div>
+            <div>CORE: <span id="telemetry-core">GEMINI 2.0 FLASH</span></div>
             <div>LATENCY: <span id="telemetry-latency">-- ms</span></div>
             <div>AUDIO: <span id="telemetry-audio">ENABLED</span></div>
           </div>
@@ -82,7 +82,7 @@
       <div class="transcript-box" id="transcript-box">
         <div class="speaker-tag" id="speaker-tag">J.A.R.V.I.S. DIALOGUE</div>
         <p class="transcript-content" id="transcript-text">
-          "Núcleo do Llama 3.2 Vision inicializado. Às suas ordens, senhor. Pressione o botão do microfone para iniciar a análise visual em tempo real."
+          "Sistemas ópticos e neurais calibrados. Às suas ordens, senhor. Pressione o botão do microfone para iniciar a análise visual."
         </p>
       </div>
 
@@ -123,20 +123,20 @@
   <div class="hud-modal" id="modal-settings">
     <div class="modal-content">
       <div class="modal-header">
-        <h2>CONFIGURAÇÕES DO LLAMA</h2>
+        <h2>CONFIGURAÇÕES NEURAIS</h2>
         <button class="close-btn" id="btn-close-settings">&times;</button>
       </div>
       <div class="modal-body">
-        <label>CHAVE DE API DO LLAMA (OPENROUTER GRATUITO)</label>
+        <label>CHAVE DE API DO GOOGLE GEMINI</label>
         <div class="input-group">
-          <input type="password" id="input-api-key" placeholder="sk-or-v1-...">
+          <input type="password" id="input-api-key" placeholder="AIzaSy...">
           <button id="btn-save-key" class="btn-action">SALVAR</button>
         </div>
-        <small class="hint">Obtenha sua chave gratuita em <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a> (Login com Google em 1 clique, sem cartão).</small>
+        <small class="hint">Obtenha sua chave gratuita em <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a> (Login Google, sem cartão).</small>
 
         <label style="margin-top: 15px;">MODELO ATIVO</label>
         <div style="padding: 10px; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; font-weight: 700; color: #00f0ff;">
-          Meta Llama 3.2 11B Vision (Gratuito)
+          Google Gemini 2.0 Flash (Ultrarrápido • Visão em Tempo Real)
         </div>
 
         <label style="margin-top: 15px;">DIRETRIZ TÁTICA / PERSONALIDADE</label>

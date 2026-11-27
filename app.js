@@ -1,4 +1,4 @@
-// VisionIA • J.A.R.V.I.S. Mobile 4G Engine (Llama 3.2 Vision Direto no Celular via GitHub Pages)
+// VisionIA • J.A.R.V.I.S. Copilot (Google Gemini 2.0 Flash • Mobile 4G Engine)
 
 const DEFAULT_JARVIS_PROMPT = `Você é o J.A.R.V.I.S., um copiloto e assistente de visão computacional em tempo real altamente sofisticado, observador, prestativo e com uma ponta sutil de elegância, respeito e inteligência tática britânica.
 Você analisa o que o usuário está vendo através da câmera em primeira pessoa (como se estivesse nos óculos inteligentes dele) e responde às dúvidas e comandos com precisão cirúrgica.
@@ -22,7 +22,6 @@ class JarvisClient {
     this.btnFlipCam = document.getElementById('btn-flip-cam');
     this.btnSentinel = document.getElementById('btn-sentinel');
     this.btnSettings = document.getElementById('btn-settings');
-    this.btnQr = document.getElementById('btn-qr');
     this.telemetryLatency = document.getElementById('telemetry-latency');
 
     this.currentFacingMode = 'environment';
@@ -37,10 +36,9 @@ class JarvisClient {
     this.recognition = null;
     this.voices = [];
 
-    // Carrega chave e configurações salvas no próprio celular
     this.config = {
-      apiKey: localStorage.getItem('visionia_llama_key') || '',
-      model: localStorage.getItem('visionia_llama_model') || 'meta-llama/llama-3.2-11b-vision-instruct:free',
+      apiKey: localStorage.getItem('visionia_gemini_key') || '',
+      model: localStorage.getItem('visionia_gemini_model') || 'gemini-2.0-flash',
       personality: localStorage.getItem('visionia_personality') || DEFAULT_JARVIS_PROMPT,
       voiceRate: parseFloat(localStorage.getItem('visionia_rate') || '1.05'),
       voicePitch: parseFloat(localStorage.getItem('visionia_pitch') || '0.95')
@@ -53,7 +51,7 @@ class JarvisClient {
     this.bindEvents();
     this.applyConfigToUI();
 
-    document.getElementById('telemetry-core').innerText = 'LLAMA 3.2 VISION';
+    document.getElementById('telemetry-core').innerText = 'GEMINI 2.0 FLASH';
     document.getElementById('telemetry-mode').innerText = 'MOBILE 4G';
   }
 
@@ -212,7 +210,7 @@ class JarvisClient {
 
     if (!this.config.apiKey) {
       this.openModal('modal-settings');
-      this.showDialogue("J.A.R.V.I.S.", "Senhor, insira sua chave gratuita do Llama nas configurações para ativar a visão.");
+      this.showDialogue("J.A.R.V.I.S.", "Senhor, insira sua chave gratuita do Google Gemini nas configurações para ativar a visão.");
       return;
     }
 
@@ -241,63 +239,63 @@ class JarvisClient {
     return this.canvas.toDataURL('image/jpeg', 0.82);
   }
 
-  // Chamada 100% Direta no Navegador para o Llama 3.2 Vision (sem precisar de computador)
-  async callLlamaVisionDirect(snapshotBase64, userPrompt) {
-    const url = "https://openrouter.ai/api/v1/chat/completions";
+  // Chamada 100% Direta no Navegador para o Google Gemini (liberada para mobile e web)
+  async callGeminiDirect(snapshotBase64, userPrompt) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.config.model}:generateContent?key=${this.config.apiKey}`;
 
-    const messages = [
-      { role: "system", content: this.config.personality }
-    ];
-
-    // Adiciona memória de conversas recentes
+    const contents = [];
     for (const msg of this.conversationHistory.slice(-4)) {
-      messages.push({
-        role: msg.role === 'user' ? 'user' : 'assistant',
-        content: msg.text
+      contents.push({
+        role: msg.role === 'user' ? 'user' : 'model',
+        parts: [{ text: msg.text }]
       });
     }
 
-    const userContent = [];
-    userContent.push({ type: "text", text: userPrompt || "O que você está vendo?" });
-
+    const userParts = [];
     if (snapshotBase64) {
-      userContent.push({
-        type: "image_url",
-        image_url: {
-          url: snapshotBase64.startsWith("data:") ? snapshotBase64 : `data:image/jpeg;base64,${snapshotBase64}`
+      const cleanData = snapshotBase64.includes(',') ? snapshotBase64.split(',')[1] : snapshotBase64;
+      userParts.push({
+        inline_data: {
+          mime_type: "image/jpeg",
+          data: cleanData
         }
       });
     }
 
-    messages.push({ role: "user", content: userContent });
+    userParts.push({ text: userPrompt || "Analise a visão atual." });
+    contents.push({
+      role: "user",
+      parts: userParts
+    });
 
     const payload = {
-      model: this.config.model,
-      messages: messages,
-      max_tokens: 450,
-      temperature: 0.6
+      contents: contents,
+      systemInstruction: {
+        parts: [{ text: this.config.personality }]
+      },
+      generationConfig: {
+        temperature: 0.6,
+        maxOutputTokens: 450
+      }
     };
 
     const resp = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${this.config.apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': window.location.href,
-        'X-Title': 'VisionIA JARVIS'
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
 
     if (!resp.ok) {
       const err = await resp.json().catch(() => ({}));
-      throw new Error(err.error?.message || `Erro HTTP ${resp.status}`);
+      throw new Error(err.error?.message || `HTTP ${resp.status}`);
     }
 
     const data = await resp.json();
-    const reply = data.choices?.[0]?.message?.content;
-    if (!reply) throw new Error("Resposta vazia da IA.");
-    return reply.trim();
+    const candidate = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!candidate) {
+      throw new Error("Resposta da IA vazia.");
+    }
+    return candidate.trim();
   }
 
   async triggerVisionQuery(userPrompt) {
@@ -305,13 +303,13 @@ class JarvisClient {
     this.isProcessing = true;
     this.scanLine.classList.add('active');
     this.playSound('process');
-    this.showDialogue("J.A.R.V.I.S.", "Processando visão com Llama 3.2...");
+    this.showDialogue("J.A.R.V.I.S.", "Processando visão com Gemini 2.0...");
 
     const snapshot = this.captureSnapshot();
     const startTime = performance.now();
 
     try {
-      const reply = await this.callLlamaVisionDirect(snapshot, userPrompt);
+      const reply = await this.callGeminiDirect(snapshot, userPrompt);
       const elapsed = Math.round(performance.now() - startTime);
       this.telemetryLatency.innerText = `${elapsed} ms`;
 
@@ -327,7 +325,7 @@ class JarvisClient {
       }
     } catch (e) {
       this.showDialogue("ALERTA NEURAL", `Falha: ${e.message}`);
-      this.speak("Atenção, senhor. Não foi possível comunicar com o núcleo do Llama.");
+      this.speak("Atenção, senhor. Houve uma falha na comunicação com o Gemini.");
     } finally {
       this.isProcessing = false;
       this.scanLine.classList.remove('active');
@@ -341,8 +339,8 @@ class JarvisClient {
 
     if (this.isSentinelActive) {
       document.getElementById('sentinel-label').innerText = 'SENTINELA ON';
-      this.showDialogue("J.A.R.V.I.S.", "Modo sentinela ativado. Monitorando ambiente com Llama 3.2.");
-      this.speak("Modo sentinela ativo. Monitorando perímetro.");
+      this.showDialogue("J.A.R.V.I.S.", "Modo sentinela ativado. Monitoramento contínuo iniciado com Gemini.");
+      this.speak("Sentinela ativa. Monitorando perímetro.");
       
       this.triggerVisionQuery("Faça uma varredura geral e resuma os pontos mais notáveis.");
 
@@ -405,8 +403,8 @@ class JarvisClient {
       const key = document.getElementById('input-api-key').value.trim();
       if (key) {
         this.config.apiKey = key;
-        localStorage.setItem('visionia_llama_key', key);
-        alert("Chave do Llama salva com sucesso no seu celular!");
+        localStorage.setItem('visionia_gemini_key', key);
+        alert("Chave do Gemini salva com sucesso no seu celular!");
       }
     });
 
@@ -417,7 +415,7 @@ class JarvisClient {
 
       if (key) {
         this.config.apiKey = key;
-        localStorage.setItem('visionia_llama_key', key);
+        localStorage.setItem('visionia_gemini_key', key);
       }
 
       this.config.personality = personality;
@@ -428,8 +426,8 @@ class JarvisClient {
 
       this.closeModal('modal-settings');
       this.playSound('activate');
-      this.showDialogue("J.A.R.V.I.S.", "Configurações neurais do Llama atualizadas com sucesso, senhor.");
-      this.speak("Diretrizes reconfiguradas.");
+      this.showDialogue("J.A.R.V.I.S.", "Configurações neurais do Gemini atualizadas, senhor.");
+      this.speak("Diretrizes e modelos calibrados.");
     });
   }
 }
